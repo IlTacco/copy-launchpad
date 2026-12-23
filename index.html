@@ -64,8 +64,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -125,9 +125,71 @@
       padding: 5px 8px;
     }
 
+    /* Search & category filters */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      font: inherit;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px 7px 30px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 10px;
     }
 
@@ -138,14 +200,14 @@
       border-top: 4px solid var(--pad-color, var(--accent));
       border-radius: var(--radius);
       padding: 12px 10px 10px;
-      min-height: 92px;
+      min-height: 94px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
       text-align: left;
       box-shadow: var(--shadow);
-      transition: transform 0.1s, background 0.18s, border-color 0.18s, color 0.18s;
+      transition: transform 0.1s, background 0.18s, border-color 0.18s, color 0.18s, opacity 0.15s;
       overflow: hidden;
       user-select: none;
     }
@@ -157,6 +219,16 @@
 
     .pad:active {
       transform: scale(0.97);
+    }
+
+    .pad.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+
+    .pad.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -2px;
     }
 
     .pad.copied {
@@ -186,8 +258,8 @@
 
     .pad-actions {
       display: flex;
-      gap: 3px;
-      opacity: 0.6;
+      gap: 2px;
+      opacity: 0.55;
       transition: opacity 0.15s;
       flex-shrink: 0;
     }
@@ -201,8 +273,8 @@
       background: transparent;
       border: none;
       color: inherit;
-      padding: 2px 4px;
-      font-size: 0.82rem;
+      padding: 2px 3px;
+      font-size: 0.78rem;
       border-radius: 5px;
       line-height: 1;
     }
@@ -222,13 +294,29 @@
       line-height: 1.3;
     }
 
+    .pad-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
     .pad-cat {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--pad-color, var(--accent));
-      margin-top: 6px;
+    }
+
+    .pad-var-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(79, 140, 255, 0.15);
+      color: var(--accent);
     }
 
     .empty {
@@ -252,7 +340,7 @@
       flex-wrap: wrap;
     }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -280,7 +368,14 @@
 
     .modal h2 {
       font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      font-size: 0.84rem;
+      color: var(--muted);
       margin-bottom: 12px;
+      line-height: 1.4;
     }
 
     .field {
@@ -345,6 +440,12 @@
       justify-content: flex-end;
       gap: 8px;
       margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
     .toast {
@@ -375,7 +476,7 @@
         gap: 8px;
       }
       .pad {
-        min-height: 82px;
+        min-height: 84px;
         padding: 10px 8px;
       }
     }
@@ -393,6 +494,14 @@
         <input type="file" id="fileInput" accept=".json,application/json" hidden />
       </div>
     </header>
+
+    <section class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" class="search-input" placeholder="Cerca per titolo, categoria o testo..." autocomplete="off" />
+      </div>
+      <div class="pills" id="categoryPills"></div>
+    </section>
 
     <main class="grid" id="grid"></main>
 
@@ -423,13 +532,41 @@
         </div>
         <div class="field">
           <label for="fText">Testo completo *</label>
-          <textarea id="fText" required placeholder="Scrivi qui il testo da copiare negli appunti..."></textarea>
+          <textarea id="fText" required placeholder="Scrivi qui il testo... Usa {nome} per variabili al volo."></textarea>
+          <span class="hint">Suggerimento: usa <code>{nome}</code> o <code>{data}</code> per compilare valori al clic.</span>
         </div>
         <div class="modal-footer">
           <button type="button" id="btnCancel">Annulla</button>
           <button type="submit" class="btn-primary">Salva</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modale Variabili al volo -->
+  <div class="modal-backdrop" id="varsBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="varsTitle">
+      <h2 id="varsTitle">Compila variabili</h2>
+      <form id="varsForm">
+        <div id="varsFields"></div>
+        <div class="modal-footer">
+          <button type="button" id="btnVarsCancel">Annulla</button>
+          <button type="submit" class="btn-primary">Copia testo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Importa JSON (Unisci vs Sostituisci) -->
+  <div class="modal-backdrop" id="importBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <h2 id="importTitle">Importa configurazione</h2>
+      <p id="importDesc"></p>
+      <div class="modal-footer">
+        <button type="button" id="btnImportCancel">Annulla</button>
+        <button type="button" id="btnImportReplace">Sostituisci tutto</button>
+        <button type="button" class="btn-primary" id="btnImportMerge">Unisci</button>
+      </div>
     </div>
   </div>
 
@@ -440,23 +577,26 @@
     const LEGACY_ITEMS_KEY = "template_pad_items_v1";
     const LEGACY_THEME_KEY = "template_pad_theme_v1";
 
+    const makeId = () =>
+      (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+
     const DEFAULT_ITEMS = [
       {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 1),
+        id: makeId(),
         title: "Saluto Email",
         category: "Email",
         color: "#4f8cff",
-        text: "Ciao,\n\ngrazie per il tuo messaggio. Ti confermo di aver ricevuto tutto e ti risponderò al più presto.\n\nUn saluto,"
+        text: "Ciao {nome},\n\ngrazie per il tuo messaggio. Ti confermo di aver ricevuto tutto e ti risponderò al più presto.\n\nUn saluto,"
       },
       {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 2),
+        id: makeId(),
         title: "Riunione Confermata",
         category: "Lavoro",
         color: "#10b981",
         text: "Perfetto, la riunione è confermata. A presto per aggiornamenti!"
       },
       {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 3),
+        id: makeId(),
         title: "IBAN / Dati",
         category: "Admin",
         color: "#f59e0b",
@@ -466,8 +606,16 @@
 
     let config = loadConfig();
     let editingId = null;
+    let searchQuery = "";
+    let activeCategory = "ALL";
+    let draggedId = null;
+    let pendingImport = null;
+    let pendingVarsContext = null;
 
     const grid = document.getElementById("grid");
+    const searchInput = document.getElementById("searchInput");
+    const categoryPills = document.getElementById("categoryPills");
+
     const modalBackdrop = document.getElementById("modalBackdrop");
     const modalTitle = document.getElementById("modalTitle");
     const form = document.getElementById("templateForm");
@@ -475,6 +623,15 @@
     const fCategory = document.getElementById("fCategory");
     const fColor = document.getElementById("fColor");
     const fText = document.getElementById("fText");
+
+    const varsBackdrop = document.getElementById("varsBackdrop");
+    const varsTitle = document.getElementById("varsTitle");
+    const varsFields = document.getElementById("varsFields");
+    const varsForm = document.getElementById("varsForm");
+
+    const importBackdrop = document.getElementById("importBackdrop");
+    const importDesc = document.getElementById("importDesc");
+
     const fileInput = document.getElementById("fileInput");
     const toastEl = document.getElementById("toast");
     const cacheStatus = document.getElementById("cacheStatus");
@@ -493,7 +650,6 @@
             };
           }
         }
-        // Migrazione da chiavi precedenti
         const legacyItems = localStorage.getItem(LEGACY_ITEMS_KEY);
         const legacyTheme = localStorage.getItem(LEGACY_THEME_KEY);
         if (legacyItems) {
@@ -576,24 +732,198 @@
       return ok;
     }
 
-    // Render
+    // Estrazione variabili {nome}
+    function extractVariables(text) {
+      const found = [];
+      const seen = new Set();
+      const re = /\{([^{}]+)\}/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const name = m[1].trim();
+        if (name && !seen.has(name)) {
+          seen.add(name);
+          found.push(name);
+        }
+      }
+      return found;
+    }
+
+    function flashCopied(pad, titleEl) {
+      const originalTitle = titleEl.textContent;
+      pad.classList.add("copied");
+      titleEl.textContent = "Copiato!";
+      setTimeout(() => {
+        pad.classList.remove("copied");
+        titleEl.textContent = originalTitle;
+      }, 1000);
+    }
+
+    function openVarsModal(item, vars, pad, titleEl) {
+      pendingVarsContext = { item, vars, pad, titleEl };
+      varsTitle.textContent = `Compila: ${item.title}`;
+      varsFields.innerHTML = "";
+      vars.forEach((v, i) => {
+        const field = document.createElement("div");
+        field.className = "field";
+        const label = document.createElement("label");
+        label.setAttribute("for", `var_${i}`);
+        label.textContent = v;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = `var_${i}`;
+        input.dataset.varName = v;
+        input.placeholder = `Inserisci ${v}`;
+        if (v.toLowerCase() === "data") {
+          input.value = new Date().toLocaleDateString("it-IT");
+        }
+        field.append(label, input);
+        varsFields.appendChild(field);
+      });
+      varsBackdrop.classList.add("open");
+      setTimeout(() => {
+        const first = varsFields.querySelector("input");
+        if (first) first.focus();
+      }, 40);
+    }
+
+    function closeVarsModal() {
+      varsBackdrop.classList.remove("open");
+      pendingVarsContext = null;
+    }
+
+    document.getElementById("btnVarsCancel").addEventListener("click", closeVarsModal);
+    varsBackdrop.addEventListener("click", (e) => {
+      if (e.target === varsBackdrop) closeVarsModal();
+    });
+
+    varsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pendingVarsContext) return;
+      const { item, pad, titleEl } = pendingVarsContext;
+      let output = item.text;
+      varsFields.querySelectorAll("input").forEach((inp) => {
+        const key = inp.dataset.varName;
+        const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        output = output.replace(new RegExp(`\\{\\s*${escaped}\\s*\\}`, "g"), inp.value);
+      });
+      closeVarsModal();
+      const ok = await copyToClipboard(output);
+      if (ok) {
+        flashCopied(pad, titleEl);
+      } else {
+        showToast("Impossibile copiare negli appunti");
+      }
+    });
+
+    // Filtri categorie & ricerca
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    function renderCategoryPills() {
+      const cats = Array.from(
+        new Set(config.items.map((x) => (x.category || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "it"));
+
+      if (activeCategory !== "ALL" && !cats.includes(activeCategory)) {
+        activeCategory = "ALL";
+      }
+
+      categoryPills.innerHTML = "";
+      if (!cats.length) return;
+
+      const makePill = (label, value) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (activeCategory === value ? " active" : "");
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          activeCategory = value;
+          render();
+        });
+        return btn;
+      };
+
+      categoryPills.appendChild(makePill("Tutte", "ALL"));
+      cats.forEach((c) => categoryPills.appendChild(makePill(c, c)));
+    }
+
+    function getFilteredItems() {
+      return config.items.filter((item) => {
+        if (activeCategory !== "ALL" && (item.category || "").trim() !== activeCategory) {
+          return false;
+        }
+        if (searchQuery) {
+          const hay = `${item.title} ${item.category || ""} ${item.text}`.toLowerCase();
+          return hay.includes(searchQuery);
+        }
+        return true;
+      });
+    }
+
+    // Render griglia + drag & drop
     function render() {
+      renderCategoryPills();
       grid.innerHTML = "";
-      if (!config.items.length) {
+
+      const visible = getFilteredItems();
+      if (!visible.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "Nessun template salvato. Clicca «+ Nuovo» per aggiungerne uno.";
+        empty.textContent = config.items.length
+          ? "Nessun template corrisponde ai filtri."
+          : "Nessun template salvato. Clicca «+ Nuovo» per aggiungerne uno.";
         grid.appendChild(empty);
         return;
       }
 
-      config.items.forEach((item) => {
+      visible.forEach((item) => {
+        const vars = extractVariables(item.text);
         const pad = document.createElement("div");
         pad.className = "pad";
         pad.style.setProperty("--pad-color", item.color || "#4f8cff");
         pad.setAttribute("role", "button");
         pad.setAttribute("tabindex", "0");
-        pad.title = "Clicca per copiare";
+        pad.setAttribute("draggable", "true");
+        pad.dataset.id = item.id;
+        pad.title = "Clicca per copiare • Trascina per riordinare";
+
+        // Drag & Drop
+        pad.addEventListener("dragstart", (e) => {
+          draggedId = item.id;
+          pad.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", item.id);
+          }
+        });
+        pad.addEventListener("dragend", () => {
+          draggedId = null;
+          pad.classList.remove("dragging");
+          grid.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+        });
+        pad.addEventListener("dragover", (e) => {
+          if (!draggedId || draggedId === item.id) return;
+          e.preventDefault();
+          pad.classList.add("drag-over");
+        });
+        pad.addEventListener("dragleave", () => {
+          pad.classList.remove("drag-over");
+        });
+        pad.addEventListener("drop", (e) => {
+          e.preventDefault();
+          pad.classList.remove("drag-over");
+          if (!draggedId || draggedId === item.id) return;
+          const fromIdx = config.items.findIndex((x) => x.id === draggedId);
+          const toIdx = config.items.findIndex((x) => x.id === item.id);
+          if (fromIdx === -1 || toIdx === -1) return;
+          const [moved] = config.items.splice(fromIdx, 1);
+          config.items.splice(toIdx, 0, moved);
+          saveConfig();
+          render();
+          showToast("Ordine aggiornato");
+        });
 
         const header = document.createElement("div");
         header.className = "pad-header";
@@ -604,6 +934,25 @@
 
         const actions = document.createElement("div");
         actions.className = "pad-actions";
+
+        const dupBtn = document.createElement("button");
+        dupBtn.type = "button";
+        dupBtn.className = "icon-btn";
+        dupBtn.title = "Duplica";
+        dupBtn.textContent = "📋";
+        dupBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = config.items.findIndex((x) => x.id === item.id);
+          const copy = {
+            ...item,
+            id: makeId(),
+            title: `${item.title} (copia)`
+          };
+          config.items.splice(idx + 1, 0, copy);
+          saveConfig();
+          render();
+          showToast("Template duplicato");
+        });
 
         const editBtn = document.createElement("button");
         editBtn.type = "button";
@@ -630,7 +979,7 @@
           }
         });
 
-        actions.append(editBtn, delBtn);
+        actions.append(dupBtn, editBtn, delBtn);
         header.append(title, actions);
 
         const preview = document.createElement("div");
@@ -639,26 +988,34 @@
 
         pad.append(header, preview);
 
-        if (item.category) {
+        if (item.category || vars.length) {
+          const footer = document.createElement("div");
+          footer.className = "pad-footer";
           const cat = document.createElement("div");
           cat.className = "pad-cat";
-          cat.textContent = item.category;
-          pad.appendChild(cat);
+          cat.textContent = item.category || "";
+          footer.appendChild(cat);
+          if (vars.length) {
+            const badge = document.createElement("span");
+            badge.className = "pad-var-badge";
+            badge.textContent = `{${vars.length}}`;
+            badge.title = `Variabili: ${vars.join(", ")}`;
+            footer.appendChild(badge);
+          }
+          pad.appendChild(footer);
         }
 
         const handleCopy = async () => {
+          if (vars.length) {
+            openVarsModal(item, vars, pad, title);
+            return;
+          }
           const ok = await copyToClipboard(item.text);
           if (!ok) {
             showToast("Impossibile copiare negli appunti");
             return;
           }
-          const originalTitle = title.textContent;
-          pad.classList.add("copied");
-          title.textContent = "Copiato!";
-          setTimeout(() => {
-            pad.classList.remove("copied");
-            title.textContent = originalTitle;
-          }, 1000);
+          flashCopied(pad, title);
         };
 
         pad.addEventListener("click", handleCopy);
@@ -673,7 +1030,7 @@
       });
     }
 
-    // Modale
+    // Modale Crea / Modifica
     function openModal(item = null) {
       editingId = item ? item.id : null;
       modalTitle.textContent = item ? "Modifica template" : "Nuovo template";
@@ -695,8 +1052,13 @@
     modalBackdrop.addEventListener("click", (e) => {
       if (e.target === modalBackdrop) closeModal();
     });
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+      if (e.key === "Escape") {
+        if (modalBackdrop.classList.contains("open")) closeModal();
+        if (varsBackdrop.classList.contains("open")) closeVarsModal();
+        if (importBackdrop.classList.contains("open")) closeImportModal();
+      }
     });
 
     form.addEventListener("submit", (e) => {
@@ -714,7 +1076,7 @@
         showToast("Template aggiornato");
       } else {
         config.items.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+          id: makeId(),
           title,
           category,
           color,
@@ -746,7 +1108,43 @@
       showToast("Configurazione esportata");
     });
 
-    // Importa configurazione JSON (supporta sia il nuovo formato che il vecchio array)
+    // Importa configurazione JSON (Unisci o Sostituisci)
+    function closeImportModal() {
+      importBackdrop.classList.remove("open");
+      pendingImport = null;
+    }
+
+    document.getElementById("btnImportCancel").addEventListener("click", closeImportModal);
+    importBackdrop.addEventListener("click", (e) => {
+      if (e.target === importBackdrop) closeImportModal();
+    });
+
+    document.getElementById("btnImportMerge").addEventListener("click", () => {
+      if (!pendingImport) return;
+      const { valid, theme } = pendingImport;
+      const existingIds = new Set(config.items.map((x) => x.id));
+      const toAdd = valid.map((x) =>
+        existingIds.has(x.id) ? { ...x, id: makeId() } : x
+      );
+      config.items = [...config.items, ...toAdd];
+      if (theme) applyTheme(theme);
+      else saveConfig();
+      closeImportModal();
+      render();
+      showToast(`Aggiunti ${toAdd.length} template`);
+    });
+
+    document.getElementById("btnImportReplace").addEventListener("click", () => {
+      if (!pendingImport) return;
+      const { valid, theme } = pendingImport;
+      config.items = valid;
+      if (theme) applyTheme(theme);
+      else saveConfig();
+      closeImportModal();
+      render();
+      showToast(`Sostituito con ${valid.length} template`);
+    });
+
     document.getElementById("btnImport").addEventListener("click", () => {
       fileInput.value = "";
       fileInput.click();
@@ -765,21 +1163,20 @@
           const valid = rawItems
             .filter((x) => x && typeof x.title === "string" && typeof x.text === "string")
             .map((x) => ({
-              id: x.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+              id: x.id || makeId(),
               title: x.title,
               category: typeof x.category === "string" ? x.category : "",
               color: typeof x.color === "string" ? x.color : "#4f8cff",
               text: x.text
             }));
 
-          config.items = valid;
-          if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) {
-            applyTheme(parsed.theme);
-          } else {
-            saveConfig();
-          }
-          render();
-          showToast(`Importati ${valid.length} template`);
+          const theme = parsed && (parsed.theme === "light" || parsed.theme === "dark")
+            ? parsed.theme
+            : null;
+
+          pendingImport = { valid, theme };
+          importDesc.textContent = `Trovati ${valid.length} template nel file. Vuoi unirli ai ${config.items.length} già presenti o sostituire tutto?`;
+          importBackdrop.classList.add("open");
         } catch {
           alert("File JSON non valido.");
         }
