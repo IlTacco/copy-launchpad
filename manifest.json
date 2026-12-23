@@ -1,0 +1,10 @@
+{
+  "name": "Template Pad",
+  "short_name": "Template Pad",
+  "description": "Soundboard di testo e pad di template cliccabili con copia rapida e cache offline.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": []
+}

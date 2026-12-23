@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Template Pad</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-hover: #212630;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --border: #2a303c;
+      --accent: #4f8cff;
+      --accent-hover: #3b78f0;
+      --success: #16a34a;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-hover: #f0f3f8;
+      --text: #151922;
+      --muted: #5d6778;
+      --border: #dde2ea;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, .btn {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      user-select: none;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-subtle {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 5px 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .pad {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--pad-color, var(--accent));
+      border-radius: var(--radius);
+      padding: 12px 10px 10px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s, background 0.18s, border-color 0.18s, color 0.18s;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .pad:hover {
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .pad:active {
+      transform: scale(0.97);
+    }
+
+    .pad.copied {
+      background: var(--success) !important;
+      border-color: var(--success) !important;
+      color: #fff !important;
+    }
+
+    .pad.copied .pad-preview,
+    .pad.copied .pad-cat {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    .pad-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pad-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .pad-actions {
+      display: flex;
+      gap: 3px;
+      opacity: 0.6;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+
+    .pad:hover .pad-actions,
+    .pad-actions:focus-within {
+      opacity: 1;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 2px 4px;
+      font-size: 0.82rem;
+      border-radius: 5px;
+      line-height: 1;
+    }
+
+    .icon-btn:hover {
+      background: rgba(128, 128, 128, 0.25);
+    }
+
+    .pad-preview {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .pad-cat {
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--pad-color, var(--accent));
+      margin-top: 6px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input[type="text"],
+    .field textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .field input[type="text"]:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .row .field {
+      flex: 1;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 360px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .pad {
+        min-height: 82px;
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">Template Pad</div>
+      <div class="toolbar">
+        <button class="btn-primary" id="btnNew">+ Nuovo</button>
+        <button class="btn-subtle" id="btnExport" title="Salva configurazione completa (template + tema) in JSON">Esporta JSON</button>
+        <button class="btn-subtle" id="btnImport" title="Carica configurazione JSON">Importa JSON</button>
+        <button class="btn-subtle" id="btnTheme" title="Cambia tema">Tema</button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <main class="grid" id="grid"></main>
+
+    <footer class="status-bar">
+      <span id="cacheStatus">Cache offline: verifica...</span>
+      <span id="saveStatus">Configurazione salvata in locale</span>
+    </footer>
+  </div>
+
+  <!-- Modale Crea / Modifica -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Nuovo template</h2>
+      <form id="templateForm">
+        <div class="field">
+          <label for="fTitle">Titolo breve *</label>
+          <input type="text" id="fTitle" required maxlength="40" placeholder="Es. Risposta rapida" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="fCategory">Categoria (opzionale)</label>
+            <input type="text" id="fCategory" maxlength="24" placeholder="Es. Email" />
+          </div>
+          <div class="field" style="flex: 0 0 auto;">
+            <label for="fColor">Colore</label>
+            <input type="color" id="fColor" value="#4f8cff" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fText">Testo completo *</label>
+          <textarea id="fText" required placeholder="Scrivi qui il testo da copiare negli appunti..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnCancel">Annulla</button>
+          <button type="submit" class="btn-primary">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CONFIG_KEY = "template_pad_config_v1";
+    const LEGACY_ITEMS_KEY = "template_pad_items_v1";
+    const LEGACY_THEME_KEY = "template_pad_theme_v1";
+
+    const DEFAULT_ITEMS = [
+      {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 1),
+        title: "Saluto Email",
+        category: "Email",
+        color: "#4f8cff",
+        text: "Ciao,\n\ngrazie per il tuo messaggio. Ti confermo di aver ricevuto tutto e ti risponderò al più presto.\n\nUn saluto,"
+      },
+      {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 2),
+        title: "Riunione Confermata",
+        category: "Lavoro",
+        color: "#10b981",
+        text: "Perfetto, la riunione è confermata. A presto per aggiornamenti!"
+      },
+      {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 3),
+        title: "IBAN / Dati",
+        category: "Admin",
+        color: "#f59e0b",
+        text: "Intestatario: Mario Rossi\nIBAN: IT00 X000 0000 0000 0000 0000 000\nCausale: Saldo fattura"
+      }
+    ];
+
+    let config = loadConfig();
+    let editingId = null;
+
+    const grid = document.getElementById("grid");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const form = document.getElementById("templateForm");
+    const fTitle = document.getElementById("fTitle");
+    const fCategory = document.getElementById("fCategory");
+    const fColor = document.getElementById("fColor");
+    const fText = document.getElementById("fText");
+    const fileInput = document.getElementById("fileInput");
+    const toastEl = document.getElementById("toast");
+    const cacheStatus = document.getElementById("cacheStatus");
+    const saveStatus = document.getElementById("saveStatus");
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) {
+            return {
+              version: 1,
+              theme: parsed.theme === "light" ? "light" : "dark",
+              items: parsed.items
+            };
+          }
+        }
+        // Migrazione da chiavi precedenti
+        const legacyItems = localStorage.getItem(LEGACY_ITEMS_KEY);
+        const legacyTheme = localStorage.getItem(LEGACY_THEME_KEY);
+        if (legacyItems) {
+          const parsedItems = JSON.parse(legacyItems);
+          const migrated = {
+            version: 1,
+            theme: legacyTheme === "light" ? "light" : "dark",
+            items: Array.isArray(parsedItems) ? parsedItems : [...DEFAULT_ITEMS]
+          };
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch {}
+
+      const initial = { version: 1, theme: "dark", items: [...DEFAULT_ITEMS] };
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveConfig() {
+      config.updatedAt = new Date().toISOString();
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+      const now = new Date();
+      saveStatus.textContent = `Salvato alle ${now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function applyTheme(theme) {
+      config.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("btnTheme").textContent = theme === "dark" ? "☀️ Chiaro" : "🌙 Scuro";
+      saveConfig();
+    }
+
+    applyTheme(config.theme);
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      applyTheme(config.theme === "dark" ? "light" : "dark");
+    });
+
+    // Service Worker per cache offline
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("./sw.js").then(() => {
+        cacheStatus.textContent = "Cache offline: attiva";
+      }).catch(() => {
+        cacheStatus.textContent = "Cache offline: non disponibile";
+      });
+    } else {
+      cacheStatus.textContent = "Cache offline: attiva su HTTPS/localhost";
+    }
+
+    // Toast
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    // Copia negli appunti con fallback
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    // Render
+    function render() {
+      grid.innerHTML = "";
+      if (!config.items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Nessun template salvato. Clicca «+ Nuovo» per aggiungerne uno.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      config.items.forEach((item) => {
+        const pad = document.createElement("div");
+        pad.className = "pad";
+        pad.style.setProperty("--pad-color", item.color || "#4f8cff");
+        pad.setAttribute("role", "button");
+        pad.setAttribute("tabindex", "0");
+        pad.title = "Clicca per copiare";
+
+        const header = document.createElement("div");
+        header.className = "pad-header";
+
+        const title = document.createElement("div");
+        title.className = "pad-title";
+        title.textContent = item.title;
+
+        const actions = document.createElement("div");
+        actions.className = "pad-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "icon-btn";
+        editBtn.title = "Modifica";
+        editBtn.textContent = "✏️";
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal(item);
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn";
+        delBtn.title = "Elimina";
+        delBtn.textContent = "🗑️";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (confirm(`Eliminare "${item.title}"?`)) {
+            config.items = config.items.filter((x) => x.id !== item.id);
+            saveConfig();
+            render();
+            showToast("Template eliminato");
+          }
+        });
+
+        actions.append(editBtn, delBtn);
+        header.append(title, actions);
+
+        const preview = document.createElement("div");
+        preview.className = "pad-preview";
+        preview.textContent = item.text;
+
+        pad.append(header, preview);
+
+        if (item.category) {
+          const cat = document.createElement("div");
+          cat.className = "pad-cat";
+          cat.textContent = item.category;
+          pad.appendChild(cat);
+        }
+
+        const handleCopy = async () => {
+          const ok = await copyToClipboard(item.text);
+          if (!ok) {
+            showToast("Impossibile copiare negli appunti");
+            return;
+          }
+          const originalTitle = title.textContent;
+          pad.classList.add("copied");
+          title.textContent = "Copiato!";
+          setTimeout(() => {
+            pad.classList.remove("copied");
+            title.textContent = originalTitle;
+          }, 1000);
+        };
+
+        pad.addEventListener("click", handleCopy);
+        pad.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCopy();
+          }
+        });
+
+        grid.appendChild(pad);
+      });
+    }
+
+    // Modale
+    function openModal(item = null) {
+      editingId = item ? item.id : null;
+      modalTitle.textContent = item ? "Modifica template" : "Nuovo template";
+      fTitle.value = item ? item.title : "";
+      fCategory.value = item ? (item.category || "") : "";
+      fColor.value = item ? (item.color || "#4f8cff") : "#4f8cff";
+      fText.value = item ? item.text : "";
+      modalBackdrop.classList.add("open");
+      setTimeout(() => fTitle.focus(), 50);
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      editingId = null;
+    }
+
+    document.getElementById("btnNew").addEventListener("click", () => openModal());
+    document.getElementById("btnCancel").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = fTitle.value.trim();
+      const category = fCategory.value.trim();
+      const color = fColor.value;
+      const text = fText.value;
+      if (!title || !text) return;
+
+      if (editingId) {
+        config.items = config.items.map((x) =>
+          x.id === editingId ? { ...x, title, category, color, text } : x
+        );
+        showToast("Template aggiornato");
+      } else {
+        config.items.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+          title,
+          category,
+          color,
+          text
+        });
+        showToast("Template aggiunto");
+      }
+
+      saveConfig();
+      render();
+      closeModal();
+    });
+
+    // Esporta configurazione completa JSON (template + tema)
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        theme: config.theme,
+        items: config.items
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "template-pad-config.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Configurazione esportata");
+    });
+
+    // Importa configurazione JSON (supporta sia il nuovo formato che il vecchio array)
+    document.getElementById("btnImport").addEventListener("click", () => {
+      fileInput.value = "";
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const rawItems = Array.isArray(parsed) ? parsed : parsed?.items;
+          if (!Array.isArray(rawItems)) throw new Error("Formato non valido");
+
+          const valid = rawItems
+            .filter((x) => x && typeof x.title === "string" && typeof x.text === "string")
+            .map((x) => ({
+              id: x.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+              title: x.title,
+              category: typeof x.category === "string" ? x.category : "",
+              color: typeof x.color === "string" ? x.color : "#4f8cff",
+              text: x.text
+            }));
+
+          config.items = valid;
+          if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) {
+            applyTheme(parsed.theme);
+          } else {
+            saveConfig();
+          }
+          render();
+          showToast(`Importati ${valid.length} template`);
+        } catch {
+          alert("File JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>
