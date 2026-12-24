@@ -589,6 +589,31 @@
       color: var(--pad-color, var(--accent));
     }
 
+    .pad-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pad-count {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pad-pin {
+      display: inline-flex;
+      color: #f59e0b;
+    }
+
+    .pad-pin svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 1.5;
+    }
+
     .pad-var-badge {
       font-size: 0.62rem;
       font-weight: 700;
@@ -596,6 +621,48 @@
       border-radius: 4px;
       background: rgba(79, 140, 255, 0.15);
       color: var(--accent);
+    }
+
+    .recent-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .recent-bar.visible {
+      display: flex;
+    }
+
+    .recent-chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recent-chip:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-pin-active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #f59e0b;
     }
 
     .empty {
@@ -813,6 +880,7 @@
         <div class="controls-right">
           <select id="sortSelect" class="sort-select" title="Ordinamento template" aria-label="Ordinamento template">
             <option value="manual">Manuale</option>
+            <option value="most_used">Più usati</option>
             <option value="alpha">A–Z</option>
             <option value="category">Categoria</option>
           </select>
@@ -838,9 +906,14 @@
       <div class="cat-list" id="catList"></div>
     </div>
 
+    <div class="recent-bar" id="recentBar">
+      <span>Recenti:</span>
+      <div id="recentList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
     <footer class="status-bar">
       <span id="cacheStatus">Cache offline: verifica...</span>
-      <span id="saveStatus">Tieni premuto su un blocco per modificare</span>
+      <span id="saveStatus">Tieni premuto per modificare • / cerca • 1–9 copia</span>
     </footer>
   </div>
 
@@ -868,6 +941,10 @@
         </div>
         <div class="modal-footer">
           <div class="modal-footer-left" id="editExtraActions" style="display: none;">
+            <button type="button" class="btn-subtle" id="btnModalPin" title="Fissa questo template in alto">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span id="btnModalPinLabel">Fissa</span>
+            </button>
             <button type="button" class="btn-subtle" id="btnModalDuplicate" title="Crea una copia di questo template">
               <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               Duplica
@@ -933,36 +1010,13 @@
     const makeId = () =>
       (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
-    const DEFAULT_CATEGORIES = [
-      { id: "cat-email", name: "Email", color: "#4f8cff" },
-      { id: "cat-lavoro", name: "Lavoro", color: "#10b981" },
-      { id: "cat-admin", name: "Admin", color: "#f59e0b" }
-    ];
-
-    const DEFAULT_ITEMS = [
-      {
-        id: makeId(),
-        title: "Saluto Email",
-        category: "Email",
-        text: "Ciao {nome},\n\ngrazie per il tuo messaggio. Ti confermo di aver ricevuto tutto e ti risponderò al più presto.\n\nUn saluto,"
-      },
-      {
-        id: makeId(),
-        title: "Riunione Confermata",
-        category: "Lavoro",
-        text: "Perfetto, la riunione è confermata. A presto per aggiornamenti!"
-      },
-      {
-        id: makeId(),
-        title: "IBAN / Dati",
-        category: "Admin",
-        text: "Intestatario: Mario Rossi\nIBAN: IT00 X000 0000 0000 0000 0000 000\nCausale: Saldo fattura"
-      }
-    ];
+    const DEFAULT_CATEGORIES = [];
+    const DEFAULT_ITEMS = [];
+    const STAR_SVG = `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
 
     function normalizeConfig(parsed) {
       const theme = parsed && parsed.theme === "light" ? "light" : "dark";
-      const rawItems = Array.isArray(parsed?.items) ? parsed.items : [...DEFAULT_ITEMS];
+      const rawItems = Array.isArray(parsed?.items) ? parsed.items : [];
       const categories = [];
       const byName = new Map();
 
@@ -995,18 +1049,21 @@
           id: it.id || makeId(),
           title: it.title || "",
           category: cat.name,
-          text: it.text || ""
+          text: it.text || "",
+          pinned: Boolean(it.pinned),
+          copies: Number.isFinite(it.copies) && it.copies > 0 ? Math.floor(it.copies) : 0
         };
       });
 
-      if (!categories.length) {
-        DEFAULT_CATEGORIES.forEach((c) => addCat(c.name, c.color));
-      }
-
-      const validSort = ["manual", "alpha", "category"].includes(parsed?.sort)
+      const validSort = ["manual", "most_used", "alpha", "category"].includes(parsed?.sort)
         ? parsed.sort
         : "manual";
-      return { version: 2, theme, sort: validSort, categories, items };
+      const recent = Array.isArray(parsed?.recent)
+        ? parsed.recent
+            .filter((r) => r && typeof r.title === "string" && typeof r.text === "string")
+            .slice(0, 3)
+        : [];
+      return { version: 3, theme, sort: validSort, categories, items, recent };
     }
 
     function getCategoryColor(name) {
@@ -1034,6 +1091,10 @@
     const catList = document.getElementById("catList");
 
     const grid = document.getElementById("grid");
+    const recentBar = document.getElementById("recentBar");
+    const recentList = document.getElementById("recentList");
+    const btnModalPin = document.getElementById("btnModalPin");
+    const btnModalPinLabel = document.getElementById("btnModalPinLabel");
     const searchInput = document.getElementById("searchInput");
     const sortSelect = document.getElementById("sortSelect");
     const categoryPills = document.getElementById("categoryPills");
@@ -1188,6 +1249,35 @@
       return found;
     }
 
+    function recordCopy(item, copiedText) {
+      item.copies = (item.copies || 0) + 1;
+      if (!Array.isArray(config.recent)) config.recent = [];
+      config.recent = [
+        { title: item.title, text: copiedText },
+        ...config.recent.filter((r) => r.text !== copiedText)
+      ].slice(0, 3);
+      saveConfig();
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const list = Array.isArray(config.recent) ? config.recent : [];
+      recentList.innerHTML = "";
+      recentBar.classList.toggle("visible", list.length > 0);
+      list.forEach((r) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "recent-chip";
+        chip.title = "Clicca per copiare di nuovo";
+        chip.textContent = r.title;
+        chip.addEventListener("click", async () => {
+          const ok = await copyToClipboard(r.text);
+          showToast(ok ? `Ricopiato: ${r.title}` : "Impossibile copiare");
+        });
+        recentList.appendChild(chip);
+      });
+    }
+
     function flashCopied(pad, titleEl) {
       const originalTitle = titleEl.textContent;
       pad.classList.add("copied");
@@ -1249,6 +1339,8 @@
       closeVarsModal();
       const ok = await copyToClipboard(output);
       if (ok) {
+        recordCopy(item, output);
+        render();
         flashCopied(pad, titleEl);
       } else {
         showToast("Impossibile copiare negli appunti");
@@ -1454,16 +1546,28 @@
         return true;
       });
 
+      const byPinned = (a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+
+      if (config.sort === "most_used") {
+        return [...list].sort((a, b) => {
+          const p = byPinned(a, b);
+          if (p !== 0) return p;
+          const diff = (b.copies || 0) - (a.copies || 0);
+          return diff !== 0 ? diff : a.title.localeCompare(b.title, "it");
+        });
+      }
       if (config.sort === "alpha") {
-        return [...list].sort((a, b) => a.title.localeCompare(b.title, "it"));
+        return [...list].sort((a, b) => byPinned(a, b) || a.title.localeCompare(b.title, "it"));
       }
       if (config.sort === "category") {
         return [...list].sort((a, b) => {
+          const p = byPinned(a, b);
+          if (p !== 0) return p;
           const catCmp = (a.category || "").localeCompare(b.category || "", "it");
           return catCmp !== 0 ? catCmp : a.title.localeCompare(b.title, "it");
         });
       }
-      return list;
+      return [...list].sort(byPinned);
     }
 
     // Render griglia + long-press + drag & drop
@@ -1574,20 +1678,38 @@
 
         pad.append(editBadge, title, preview);
 
-        if (item.category || vars.length) {
+        if (item.category || vars.length || item.pinned || (item.copies || 0) > 0) {
           const footer = document.createElement("div");
           footer.className = "pad-footer";
           const cat = document.createElement("div");
           cat.className = "pad-cat";
           cat.textContent = item.category || "";
           footer.appendChild(cat);
+
+          const meta = document.createElement("div");
+          meta.className = "pad-meta";
+          if (item.pinned) {
+            const pin = document.createElement("span");
+            pin.className = "pad-pin";
+            pin.title = "Fissato in alto";
+            pin.innerHTML = STAR_SVG;
+            meta.appendChild(pin);
+          }
+          if ((item.copies || 0) > 0) {
+            const cnt = document.createElement("span");
+            cnt.className = "pad-count";
+            cnt.textContent = `${item.copies}×`;
+            cnt.title = `Copiato ${item.copies} volte`;
+            meta.appendChild(cnt);
+          }
           if (vars.length) {
             const badge = document.createElement("span");
             badge.className = "pad-var-badge";
             badge.textContent = `{${vars.length}}`;
             badge.title = `Variabili: ${vars.join(", ")}`;
-            footer.appendChild(badge);
+            meta.appendChild(badge);
           }
+          footer.appendChild(meta);
           pad.appendChild(footer);
         }
 
@@ -1609,7 +1731,9 @@
             showToast("Impossibile copiare negli appunti");
             return;
           }
+          recordCopy(item, item.text);
           flashCopied(pad, title);
+          renderRecent();
         };
 
         pad.addEventListener("click", handleActivate);
@@ -1625,16 +1749,39 @@
     }
 
     // Modale Crea / Modifica
+    function syncPinButton(isPinned) {
+      btnModalPin.classList.toggle("btn-pin-active", Boolean(isPinned));
+      btnModalPinLabel.textContent = isPinned ? "Fissato" : "Fissa";
+    }
+
     function openModal(item = null) {
+      if (!item && config.categories.length === 0) {
+        switchTab("categories");
+        showToast("Crea prima almeno una categoria");
+        setTimeout(() => catNewName.focus(), 50);
+        return;
+      }
       editingId = item ? item.id : null;
       modalTitle.textContent = item ? "Modifica template" : "Nuovo template";
       editExtraActions.style.display = item ? "flex" : "none";
+      if (item) syncPinButton(item.pinned);
       fTitle.value = item ? item.title : "";
       renderCategorySelect(item ? item.category : (activeCategory !== "ALL" ? activeCategory : null));
       fText.value = item ? item.text : "";
       modalBackdrop.classList.add("open");
       setTimeout(() => fTitle.focus(), 50);
     }
+
+    btnModalPin.addEventListener("click", () => {
+      if (!editingId) return;
+      const item = config.items.find((x) => x.id === editingId);
+      if (!item) return;
+      item.pinned = !item.pinned;
+      syncPinButton(item.pinned);
+      saveConfig();
+      render();
+      showToast(item.pinned ? "Fissato in alto" : "Rimosso dai fissati");
+    });
 
     function closeModal() {
       modalBackdrop.classList.remove("open");
@@ -1685,6 +1832,31 @@
         else if (varsBackdrop.classList.contains("open")) closeVarsModal();
         else if (importBackdrop.classList.contains("open")) closeImportModal();
         else if (isEditMode) setEditMode(false);
+        return;
+      }
+
+      const tag = (e.target && e.target.tagName) || "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+      const modalOpen =
+        modalBackdrop.classList.contains("open") ||
+        varsBackdrop.classList.contains("open") ||
+        importBackdrop.classList.contains("open");
+      if (typing || modalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === "/") {
+        e.preventDefault();
+        switchTab("templates");
+        searchInput.focus();
+        return;
+      }
+
+      if (/^[1-9]$/.test(e.key) && panelTemplates.classList.contains("active")) {
+        const index = Number(e.key) - 1;
+        const pads = grid.querySelectorAll(".pad");
+        if (pads[index]) {
+          e.preventDefault();
+          pads[index].click();
+        }
       }
     });
 
@@ -1878,6 +2050,7 @@
       reader.readAsText(file);
     });
 
+    renderRecent();
     render();
   </script>
 </body>
