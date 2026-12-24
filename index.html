@@ -1311,11 +1311,16 @@
         colorInput.type = "color";
         colorInput.value = cat.color;
         colorInput.title = `Colore per ${cat.name}`;
-        colorInput.addEventListener("input", () => {
-          cat.color = colorInput.value;
+        const updateCatColor = (showNotice) => {
+          const val = (colorInput.value || "").trim();
+          if (!val) return;
+          cat.color = val;
           saveConfig();
           render();
-        });
+          if (showNotice) showToast("Colore categoria salvato");
+        };
+        colorInput.addEventListener("input", () => updateCatColor(false));
+        colorInput.addEventListener("change", () => updateCatColor(true));
 
         const nameInput = document.createElement("input");
         nameInput.type = "text";
