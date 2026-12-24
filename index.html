@@ -1051,7 +1051,10 @@
           category: cat.name,
           text: it.text || "",
           pinned: Boolean(it.pinned),
-          copies: Number.isFinite(it.copies) && it.copies > 0 ? Math.floor(it.copies) : 0
+          copies: (() => {
+            const c = Number(it.copies);
+            return Number.isFinite(c) && c > 0 ? Math.floor(c) : 0;
+          })()
         };
       });
 
@@ -1250,7 +1253,13 @@
     }
 
     function recordCopy(item, copiedText) {
-      item.copies = (item.copies || 0) + 1;
+      const target = config.items.find((x) => x.id === item.id);
+      if (target) {
+        target.copies = (Number(target.copies) || 0) + 1;
+        item.copies = target.copies;
+      } else {
+        item.copies = (Number(item.copies) || 0) + 1;
+      }
       if (!Array.isArray(config.recent)) config.recent = [];
       config.recent = [
         { title: item.title, text: copiedText },
