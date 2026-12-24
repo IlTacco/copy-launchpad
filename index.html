@@ -332,12 +332,38 @@
       margin-bottom: 10px;
     }
 
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 240px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .sort-select {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      border-color: var(--accent);
+    }
+
     .search-wrap {
       position: relative;
       display: flex;
       align-items: center;
-      flex: 1 1 180px;
-      max-width: 280px;
+      flex: 1 1 140px;
+      max-width: 240px;
     }
 
     .search-input {
@@ -784,9 +810,16 @@
 
       <section class="controls">
         <div class="pills" id="categoryPills"></div>
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="searchInput" class="search-input" placeholder="Cerca..." autocomplete="off" />
+        <div class="controls-right">
+          <select id="sortSelect" class="sort-select" title="Ordinamento template" aria-label="Ordinamento template">
+            <option value="manual">Manuale</option>
+            <option value="alpha">A–Z</option>
+            <option value="category">Categoria</option>
+          </select>
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="search-input" placeholder="Cerca..." autocomplete="off" />
+          </div>
         </div>
       </section>
 
@@ -970,7 +1003,10 @@
         DEFAULT_CATEGORIES.forEach((c) => addCat(c.name, c.color));
       }
 
-      return { version: 2, theme, categories, items };
+      const validSort = ["manual", "alpha", "category"].includes(parsed?.sort)
+        ? parsed.sort
+        : "manual";
+      return { version: 2, theme, sort: validSort, categories, items };
     }
 
     function getCategoryColor(name) {
@@ -999,6 +1035,7 @@
 
     const grid = document.getElementById("grid");
     const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
     const categoryPills = document.getElementById("categoryPills");
     const btnEditMode = document.getElementById("btnEditMode");
     const editModeLabel = document.getElementById("editModeLabel");
@@ -1393,8 +1430,15 @@
       cats.forEach((c) => categoryPills.appendChild(makePill(c, c)));
     }
 
+    sortSelect.value = config.sort || "manual";
+    sortSelect.addEventListener("change", () => {
+      config.sort = sortSelect.value;
+      saveConfig();
+      render();
+    });
+
     function getFilteredItems() {
-      return config.items.filter((item) => {
+      const list = config.items.filter((item) => {
         if (activeCategory !== "ALL" && (item.category || "").trim() !== activeCategory) {
           return false;
         }
@@ -1404,6 +1448,17 @@
         }
         return true;
       });
+
+      if (config.sort === "alpha") {
+        return [...list].sort((a, b) => a.title.localeCompare(b.title, "it"));
+      }
+      if (config.sort === "category") {
+        return [...list].sort((a, b) => {
+          const catCmp = (a.category || "").localeCompare(b.category || "", "it");
+          return catCmp !== 0 ? catCmp : a.title.localeCompare(b.title, "it");
+        });
+      }
+      return list;
     }
 
     // Render griglia + long-press + drag & drop
@@ -1661,6 +1716,7 @@
         version: 2,
         exportedAt: new Date().toISOString(),
         theme: config.theme,
+        sort: config.sort || "manual",
         categories: config.categories,
         items: config.items
       };
