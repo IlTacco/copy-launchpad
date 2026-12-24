@@ -168,6 +168,152 @@
       color: #fff;
     }
 
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Category manager */
+    .cat-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .cat-form input[type="text"] {
+      flex: 1 1 180px;
+      font: inherit;
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      outline: none;
+    }
+
+    .cat-form input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .cat-row input[type="text"] {
+      flex: 1;
+      min-width: 100px;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 5px 8px;
+      outline: none;
+    }
+
+    .cat-row input[type="text"]:hover {
+      border-color: var(--border);
+    }
+
+    .cat-row input[type="text"]:focus {
+      background: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .cat-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .select-with-dot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .field select {
+      width: 100%;
+      font: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
     /* Search & category filters */
     .controls {
       display: flex;
@@ -612,20 +758,39 @@
       </div>
     </header>
 
-    <div class="edit-banner" id="editBanner">
-      <span>Modalità modifica attiva: clicca un blocco per modificarlo o trascinalo per riordinarlo.</span>
-      <button type="button" class="btn-primary" id="btnDoneEdit" style="padding: 4px 10px; font-size: 0.74rem;">Fine</button>
+    <nav class="tabs" role="tablist" aria-label="Sezioni">
+      <button type="button" class="tab-btn active" id="tabTemplates" role="tab" aria-selected="true">Template</button>
+      <button type="button" class="tab-btn" id="tabCategories" role="tab" aria-selected="false">Categorie</button>
+    </nav>
+
+    <div class="tab-panel active" id="panelTemplates">
+      <div class="edit-banner" id="editBanner">
+        <span>Modalità modifica attiva: clicca un blocco per modificarlo o trascinalo per riordinarlo.</span>
+        <button type="button" class="btn-primary" id="btnDoneEdit" style="padding: 4px 10px; font-size: 0.74rem;">Fine</button>
+      </div>
+
+      <section class="controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Cerca per titolo, categoria o testo..." autocomplete="off" />
+        </div>
+        <div class="pills" id="categoryPills"></div>
+      </section>
+
+      <main class="grid" id="grid"></main>
     </div>
 
-    <section class="controls">
-      <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="search" id="searchInput" class="search-input" placeholder="Cerca per titolo, categoria o testo..." autocomplete="off" />
-      </div>
-      <div class="pills" id="categoryPills"></div>
-    </section>
-
-    <main class="grid" id="grid"></main>
+    <div class="tab-panel" id="panelCategories">
+      <form class="cat-form" id="catAddForm">
+        <input type="text" id="catNewName" required maxlength="24" placeholder="Nuova categoria (es. Supporto)" />
+        <input type="color" id="catNewColor" value="#4f8cff" title="Colore categoria" />
+        <button type="submit" class="btn-primary">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Aggiungi
+        </button>
+      </form>
+      <div class="cat-list" id="catList"></div>
+    </div>
 
     <footer class="status-bar">
       <span id="cacheStatus">Cache offline: verifica...</span>
@@ -642,15 +807,13 @@
           <label for="fTitle">Titolo breve *</label>
           <input type="text" id="fTitle" required maxlength="50" placeholder="Es. Risposta rapida" />
         </div>
-        <div class="row">
-          <div class="field">
-            <label for="fCategory">Categoria (opzionale)</label>
-            <input type="text" id="fCategory" maxlength="24" placeholder="Es. Email" />
+        <div class="field">
+          <label for="fCategory">Categoria *</label>
+          <div class="select-with-dot">
+            <span class="cat-dot" id="fCategoryDot"></span>
+            <select id="fCategory" required></select>
           </div>
-          <div class="field" style="flex: 0 0 auto;">
-            <label for="fColor">Colore</label>
-            <input type="color" id="fColor" value="#4f8cff" />
-          </div>
+          <span class="hint">Il colore del tasto dipende automaticamente dalla categoria.</span>
         </div>
         <div class="field">
           <label for="fText">Testo completo *</label>
@@ -724,29 +887,84 @@
     const makeId = () =>
       (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
+    const DEFAULT_CATEGORIES = [
+      { id: "cat-email", name: "Email", color: "#4f8cff" },
+      { id: "cat-lavoro", name: "Lavoro", color: "#10b981" },
+      { id: "cat-admin", name: "Admin", color: "#f59e0b" }
+    ];
+
     const DEFAULT_ITEMS = [
       {
         id: makeId(),
         title: "Saluto Email",
         category: "Email",
-        color: "#4f8cff",
         text: "Ciao {nome},\n\ngrazie per il tuo messaggio. Ti confermo di aver ricevuto tutto e ti risponderò al più presto.\n\nUn saluto,"
       },
       {
         id: makeId(),
         title: "Riunione Confermata",
         category: "Lavoro",
-        color: "#10b981",
         text: "Perfetto, la riunione è confermata. A presto per aggiornamenti!"
       },
       {
         id: makeId(),
         title: "IBAN / Dati",
         category: "Admin",
-        color: "#f59e0b",
         text: "Intestatario: Mario Rossi\nIBAN: IT00 X000 0000 0000 0000 0000 000\nCausale: Saldo fattura"
       }
     ];
+
+    function normalizeConfig(parsed) {
+      const theme = parsed && parsed.theme === "light" ? "light" : "dark";
+      const rawItems = Array.isArray(parsed?.items) ? parsed.items : [...DEFAULT_ITEMS];
+      const categories = [];
+      const byName = new Map();
+
+      const addCat = (name, color) => {
+        const clean = (name || "").trim() || "Generale";
+        const key = clean.toLowerCase();
+        if (!byName.has(key)) {
+          const entry = {
+            id: makeId(),
+            name: clean,
+            color: typeof color === "string" && color ? color : "#4f8cff"
+          };
+          byName.set(key, entry);
+          categories.push(entry);
+        }
+        return byName.get(key);
+      };
+
+      if (Array.isArray(parsed?.categories)) {
+        parsed.categories.forEach((c) => {
+          if (c && typeof c.name === "string" && c.name.trim()) {
+            addCat(c.name, c.color);
+          }
+        });
+      }
+
+      const items = rawItems.map((it) => {
+        const cat = addCat(it.category, it.color);
+        return {
+          id: it.id || makeId(),
+          title: it.title || "",
+          category: cat.name,
+          text: it.text || ""
+        };
+      });
+
+      if (!categories.length) {
+        DEFAULT_CATEGORIES.forEach((c) => addCat(c.name, c.color));
+      }
+
+      return { version: 2, theme, categories, items };
+    }
+
+    function getCategoryColor(name) {
+      const key = (name || "").trim().toLowerCase();
+      const found = config.categories.find((c) => c.name.toLowerCase() === key);
+      return found ? found.color : "#4f8cff";
+    }
 
     let config = loadConfig();
     let editingId = null;
@@ -756,6 +974,15 @@
     let draggedId = null;
     let pendingImport = null;
     let pendingVarsContext = null;
+
+    const tabTemplates = document.getElementById("tabTemplates");
+    const tabCategories = document.getElementById("tabCategories");
+    const panelTemplates = document.getElementById("panelTemplates");
+    const panelCategories = document.getElementById("panelCategories");
+    const catAddForm = document.getElementById("catAddForm");
+    const catNewName = document.getElementById("catNewName");
+    const catNewColor = document.getElementById("catNewColor");
+    const catList = document.getElementById("catList");
 
     const grid = document.getElementById("grid");
     const searchInput = document.getElementById("searchInput");
@@ -770,7 +997,7 @@
     const form = document.getElementById("templateForm");
     const fTitle = document.getElementById("fTitle");
     const fCategory = document.getElementById("fCategory");
-    const fColor = document.getElementById("fColor");
+    const fCategoryDot = document.getElementById("fCategoryDot");
     const fText = document.getElementById("fText");
 
     const varsBackdrop = document.getElementById("varsBackdrop");
@@ -792,28 +1019,29 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.items)) {
-            return {
-              version: 1,
-              theme: parsed.theme === "light" ? "light" : "dark",
-              items: parsed.items
-            };
+            const normalized = normalizeConfig(parsed);
+            localStorage.setItem(CONFIG_KEY, JSON.stringify(normalized));
+            return normalized;
           }
         }
         const legacyItems = localStorage.getItem(LEGACY_ITEMS_KEY);
         const legacyTheme = localStorage.getItem(LEGACY_THEME_KEY);
         if (legacyItems) {
           const parsedItems = JSON.parse(legacyItems);
-          const migrated = {
-            version: 1,
+          const migrated = normalizeConfig({
             theme: legacyTheme === "light" ? "light" : "dark",
             items: Array.isArray(parsedItems) ? parsedItems : [...DEFAULT_ITEMS]
-          };
+          });
           localStorage.setItem(CONFIG_KEY, JSON.stringify(migrated));
           return migrated;
         }
       } catch {}
 
-      const initial = { version: 1, theme: "dark", items: [...DEFAULT_ITEMS] };
+      const initial = normalizeConfig({
+        theme: "dark",
+        categories: DEFAULT_CATEGORIES,
+        items: DEFAULT_ITEMS
+      });
       localStorage.setItem(CONFIG_KEY, JSON.stringify(initial));
       return initial;
     }
@@ -983,10 +1211,151 @@
       render();
     });
 
+    function switchTab(tab) {
+      const isCats = tab === "categories";
+      tabTemplates.classList.toggle("active", !isCats);
+      tabTemplates.setAttribute("aria-selected", String(!isCats));
+      tabCategories.classList.toggle("active", isCats);
+      tabCategories.setAttribute("aria-selected", String(isCats));
+      panelTemplates.classList.toggle("active", !isCats);
+      panelCategories.classList.toggle("active", isCats);
+      if (isCats) {
+        if (isEditMode) setEditMode(false);
+        renderCategoriesManager();
+      } else {
+        render();
+      }
+    }
+
+    tabTemplates.addEventListener("click", () => switchTab("templates"));
+    tabCategories.addEventListener("click", () => switchTab("categories"));
+
+    function renderCategorySelect(selectedName) {
+      fCategory.innerHTML = "";
+      config.categories.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.name;
+        opt.textContent = c.name;
+        fCategory.appendChild(opt);
+      });
+      if (selectedName && config.categories.some((c) => c.name === selectedName)) {
+        fCategory.value = selectedName;
+      } else if (config.categories.length) {
+        fCategory.value = config.categories[0].name;
+      }
+      fCategoryDot.style.background = getCategoryColor(fCategory.value);
+    }
+
+    fCategory.addEventListener("change", () => {
+      fCategoryDot.style.background = getCategoryColor(fCategory.value);
+    });
+
+    function renderCategoriesManager() {
+      catList.innerHTML = "";
+      config.categories.forEach((cat) => {
+        const count = config.items.filter((x) => x.category === cat.name).length;
+        const row = document.createElement("div");
+        row.className = "cat-row";
+
+        const colorInput = document.createElement("input");
+        colorInput.type = "color";
+        colorInput.value = cat.color;
+        colorInput.title = `Colore per ${cat.name}`;
+        colorInput.addEventListener("input", () => {
+          cat.color = colorInput.value;
+          saveConfig();
+          render();
+        });
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.value = cat.name;
+        nameInput.maxLength = 24;
+        nameInput.title = "Rinomina categoria";
+        nameInput.addEventListener("change", () => {
+          const next = nameInput.value.trim();
+          if (!next) {
+            nameInput.value = cat.name;
+            return;
+          }
+          const duplicate = config.categories.some(
+            (c) => c.id !== cat.id && c.name.toLowerCase() === next.toLowerCase()
+          );
+          if (duplicate) {
+            showToast("Esiste già una categoria con questo nome");
+            nameInput.value = cat.name;
+            return;
+          }
+          const oldName = cat.name;
+          cat.name = next;
+          config.items.forEach((it) => {
+            if (it.category === oldName) it.category = next;
+          });
+          if (activeCategory === oldName) activeCategory = next;
+          saveConfig();
+          render();
+          showToast("Categoria aggiornata");
+        });
+
+        const countEl = document.createElement("span");
+        countEl.className = "cat-count";
+        countEl.textContent = count === 1 ? "1 template" : `${count} template`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger-ghost";
+        delBtn.style.padding = "5px 8px";
+        delBtn.title = "Elimina categoria";
+        delBtn.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+        delBtn.addEventListener("click", () => {
+          if (config.categories.length <= 1) {
+            showToast("Serve almeno una categoria");
+            return;
+          }
+          const usedCount = config.items.filter((x) => x.category === cat.name).length;
+          if (usedCount > 0) {
+            const fallback = config.categories.find((c) => c.id !== cat.id);
+            if (!confirm(`La categoria "${cat.name}" è usata da ${usedCount} template. Eliminarla e spostarli in "${fallback.name}"?`)) {
+              return;
+            }
+            config.items.forEach((it) => {
+              if (it.category === cat.name) it.category = fallback.name;
+            });
+          } else if (!confirm(`Eliminare la categoria "${cat.name}"?`)) {
+            return;
+          }
+          config.categories = config.categories.filter((c) => c.id !== cat.id);
+          if (activeCategory === cat.name) activeCategory = "ALL";
+          saveConfig();
+          renderCategoriesManager();
+          render();
+          showToast("Categoria eliminata");
+        });
+
+        row.append(colorInput, nameInput, countEl, delBtn);
+        catList.appendChild(row);
+      });
+    }
+
+    catAddForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = catNewName.value.trim();
+      const color = catNewColor.value;
+      if (!name) return;
+      if (config.categories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast("Categoria già esistente");
+        return;
+      }
+      config.categories.push({ id: makeId(), name, color });
+      catNewName.value = "";
+      saveConfig();
+      renderCategoriesManager();
+      render();
+      showToast("Categoria aggiunta");
+    });
+
     function renderCategoryPills() {
-      const cats = Array.from(
-        new Set(config.items.map((x) => (x.category || "").trim()).filter(Boolean))
-      ).sort((a, b) => a.localeCompare(b, "it"));
+      const cats = config.categories.map((c) => c.name);
 
       if (activeCategory !== "ALL" && !cats.includes(activeCategory)) {
         activeCategory = "ALL";
@@ -1044,7 +1413,7 @@
         const vars = extractVariables(item.text);
         const pad = document.createElement("div");
         pad.className = "pad";
-        pad.style.setProperty("--pad-color", item.color || "#4f8cff");
+        pad.style.setProperty("--pad-color", getCategoryColor(item.category));
         pad.setAttribute("role", "button");
         pad.setAttribute("tabindex", "0");
         pad.setAttribute("draggable", "true");
@@ -1188,8 +1557,7 @@
       modalTitle.textContent = item ? "Modifica template" : "Nuovo template";
       editExtraActions.style.display = item ? "flex" : "none";
       fTitle.value = item ? item.title : "";
-      fCategory.value = item ? (item.category || "") : "";
-      fColor.value = item ? (item.color || "#4f8cff") : "#4f8cff";
+      renderCategorySelect(item ? item.category : (activeCategory !== "ALL" ? activeCategory : null));
       fText.value = item ? item.text : "";
       modalBackdrop.classList.add("open");
       setTimeout(() => fTitle.focus(), 50);
@@ -1251,13 +1619,12 @@
       e.preventDefault();
       const title = fTitle.value.trim();
       const category = fCategory.value.trim();
-      const color = fColor.value;
       const text = fText.value;
-      if (!title || !text) return;
+      if (!title || !category || !text) return;
 
       if (editingId) {
         config.items = config.items.map((x) =>
-          x.id === editingId ? { ...x, title, category, color, text } : x
+          x.id === editingId ? { ...x, title, category, text } : x
         );
         showToast("Template aggiornato");
       } else {
@@ -1265,7 +1632,6 @@
           id: makeId(),
           title,
           category,
-          color,
           text
         });
         showToast("Template aggiunto");
@@ -1276,12 +1642,13 @@
       closeModal();
     });
 
-    // Esporta configurazione completa JSON (template + tema)
+    // Esporta configurazione completa JSON (categorie + template + tema)
     document.getElementById("btnExport").addEventListener("click", () => {
       const payload = {
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         theme: config.theme,
+        categories: config.categories,
         items: config.items
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });

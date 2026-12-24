@@ -1,4 +1,4 @@
-const CACHE_NAME = "template-pad-cache-v4";
+const CACHE_NAME = "template-pad-cache-v5";
 const ASSETS = [
   "./",
   "./index.html",
