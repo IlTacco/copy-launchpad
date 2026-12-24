@@ -168,15 +168,22 @@
       color: #fff;
     }
 
+    /* Header left group (brand + tabs) */
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     /* Tabs */
     .tabs {
       display: flex;
-      gap: 4px;
+      gap: 2px;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 10px;
-      margin-bottom: 12px;
+      padding: 3px;
+      border-radius: 9px;
       width: fit-content;
     }
 
@@ -184,10 +191,10 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 7px;
+      padding: 4px 10px;
+      border-radius: 6px;
       cursor: pointer;
     }
 
@@ -317,26 +324,31 @@
     /* Search & category filters */
     .controls {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .search-wrap {
       position: relative;
       display: flex;
       align-items: center;
+      flex: 1 1 180px;
+      max-width: 280px;
     }
 
     .search-input {
       width: 100%;
       font: inherit;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--text);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 10px 7px 32px;
+      border-radius: 8px;
+      padding: 5px 10px 5px 28px;
       outline: none;
       transition: border-color 0.15s;
     }
@@ -735,7 +747,13 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">Template Pad</div>
+      <div class="header-left">
+        <div class="brand">Template Pad</div>
+        <nav class="tabs" role="tablist" aria-label="Sezioni">
+          <button type="button" class="tab-btn active" id="tabTemplates" role="tab" aria-selected="true">Template</button>
+          <button type="button" class="tab-btn" id="tabCategories" role="tab" aria-selected="false">Categorie</button>
+        </nav>
+      </div>
       <div class="toolbar">
         <button class="btn-primary" id="btnNew">
           <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -758,11 +776,6 @@
       </div>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Sezioni">
-      <button type="button" class="tab-btn active" id="tabTemplates" role="tab" aria-selected="true">Template</button>
-      <button type="button" class="tab-btn" id="tabCategories" role="tab" aria-selected="false">Categorie</button>
-    </nav>
-
     <div class="tab-panel active" id="panelTemplates">
       <div class="edit-banner" id="editBanner">
         <span>Modalità modifica attiva: clicca un blocco per modificarlo o trascinalo per riordinarlo.</span>
@@ -770,11 +783,11 @@
       </div>
 
       <section class="controls">
+        <div class="pills" id="categoryPills"></div>
         <div class="search-wrap">
           <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="searchInput" class="search-input" placeholder="Cerca per titolo, categoria o testo..." autocomplete="off" />
+          <input type="search" id="searchInput" class="search-input" placeholder="Cerca..." autocomplete="off" />
         </div>
-        <div class="pills" id="categoryPills"></div>
       </section>
 
       <main class="grid" id="grid"></main>
