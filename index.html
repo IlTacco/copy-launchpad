@@ -1748,28 +1748,66 @@
 
     document.getElementById("btnImportMerge").addEventListener("click", () => {
       if (!pendingImport) return;
-      const { valid, theme } = pendingImport;
+      const { valid, categories, theme, sort } = pendingImport;
+
+      // Aggiunge le categorie importate (mantenendo i colori)
+      const byName = new Map(config.categories.map((c) => [c.name.toLowerCase(), c]));
+      categories.forEach((c) => {
+        const key = c.name.toLowerCase();
+        if (!byName.has(key)) {
+          const entry = { id: makeId(), name: c.name, color: c.color };
+          byName.set(key, entry);
+          config.categories.push(entry);
+        } else {
+          byName.get(key).color = c.color;
+        }
+      });
+
       const existingIds = new Set(config.items.map((x) => x.id));
-      const toAdd = valid.map((x) =>
-        existingIds.has(x.id) ? { ...x, id: makeId() } : x
-      );
+      const toAdd = valid.map((x) => {
+        const cat = byName.get((x.category || "Generale").toLowerCase());
+        return {
+          id: existingIds.has(x.id) ? makeId() : x.id,
+          title: x.title,
+          category: cat ? cat.name : "Generale",
+          text: x.text
+        };
+      });
       config.items = [...config.items, ...toAdd];
+      if (sort) {
+        config.sort = sort;
+        sortSelect.value = sort;
+      }
       if (theme) applyTheme(theme);
       else saveConfig();
       closeImportModal();
+      renderCategoriesManager();
       render();
-      showToast(`Aggiunti ${toAdd.length} template`);
+      showToast(`Uniti ${toAdd.length} template e ${categories.length} categorie`);
     });
 
     document.getElementById("btnImportReplace").addEventListener("click", () => {
       if (!pendingImport) return;
-      const { valid, theme } = pendingImport;
-      config.items = valid;
+      const { valid, categories, theme, sort } = pendingImport;
+
+      const normalized = normalizeConfig({
+        theme: theme || config.theme,
+        sort: sort || config.sort,
+        categories,
+        items: valid
+      });
+      config.categories = normalized.categories;
+      config.items = normalized.items;
+      config.sort = normalized.sort;
+      sortSelect.value = config.sort;
+      activeCategory = "ALL";
+
       if (theme) applyTheme(theme);
       else saveConfig();
       closeImportModal();
+      renderCategoriesManager();
       render();
-      showToast(`Sostituito con ${valid.length} template`);
+      showToast(`Sostituito con ${config.items.length} template e ${config.categories.length} categorie`);
     });
 
     document.getElementById("btnImport").addEventListener("click", () => {
@@ -1787,22 +1825,51 @@
           const rawItems = Array.isArray(parsed) ? parsed : parsed?.items;
           if (!Array.isArray(rawItems)) throw new Error("Formato non valido");
 
+          const catMap = new Map();
+          const addCat = (name, color) => {
+            const clean = (name || "").trim() || "Generale";
+            const key = clean.toLowerCase();
+            if (!catMap.has(key)) {
+              catMap.set(key, {
+                id: makeId(),
+                name: clean,
+                color: typeof color === "string" && color ? color : "#4f8cff"
+              });
+            }
+            return catMap.get(key);
+          };
+
+          if (parsed && Array.isArray(parsed.categories)) {
+            parsed.categories.forEach((c) => {
+              if (c && typeof c.name === "string" && c.name.trim()) {
+                addCat(c.name, c.color);
+              }
+            });
+          }
+
           const valid = rawItems
             .filter((x) => x && typeof x.title === "string" && typeof x.text === "string")
-            .map((x) => ({
-              id: x.id || makeId(),
-              title: x.title,
-              category: typeof x.category === "string" ? x.category : "",
-              color: typeof x.color === "string" ? x.color : "#4f8cff",
-              text: x.text
-            }));
+            .map((x) => {
+              const cat = addCat(x.category, x.color);
+              return {
+                id: x.id || makeId(),
+                title: x.title,
+                category: cat.name,
+                color: cat.color,
+                text: x.text
+              };
+            });
 
+          const categories = Array.from(catMap.values());
           const theme = parsed && (parsed.theme === "light" || parsed.theme === "dark")
             ? parsed.theme
             : null;
+          const sort = parsed && ["manual", "alpha", "category"].includes(parsed.sort)
+            ? parsed.sort
+            : null;
 
-          pendingImport = { valid, theme };
-          importDesc.textContent = `Trovati ${valid.length} template nel file. Vuoi unirli ai ${config.items.length} già presenti o sostituire tutto?`;
+          pendingImport = { valid, categories, theme, sort };
+          importDesc.textContent = `Trovati ${valid.length} template e ${categories.length} categorie nel file. Vuoi unirli o sostituire tutto (rimuovendo le vecchie categorie)?`;
           importBackdrop.classList.add("open");
         } catch {
           alert("File JSON non valido.");
