@@ -1,9 +1,9 @@
-const CACHE_NAME = "template-pad-cache-v9";
+const CACHE_NAME = "template-pad-cache-v10";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=2",
-  "./icon.png?v=2"
+  "./manifest.json?v=3",
+  "./logo.png"
 ];
 
 self.addEventListener("install", (event) => {

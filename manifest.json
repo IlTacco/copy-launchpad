@@ -8,13 +8,13 @@
   "theme_color": "#0f1115",
   "icons": [
     {
-      "src": "./icon.png?v=2",
+      "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon.png?v=2",
+      "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
