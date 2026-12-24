@@ -20,6 +20,7 @@
       --accent-hover: #3b78f0;
       --success: #16a34a;
       --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --radius: 12px;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
@@ -35,6 +36,7 @@
       --accent-hover: #1d4ed8;
       --success: #16a34a;
       --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
       --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
@@ -54,7 +56,7 @@
     }
 
     .app {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
@@ -82,9 +84,9 @@
       gap: 6px;
     }
 
-    button, .btn {
+    button {
       font: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -95,8 +97,19 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
       user-select: none;
+    }
+
+    button svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     button:hover {
@@ -122,7 +135,37 @@
       font-size: 0.74rem;
       font-weight: 500;
       color: var(--muted);
-      padding: 5px 8px;
+      padding: 6px 8px;
+    }
+
+    .btn-subtle:hover {
+      color: var(--text);
+    }
+
+    .btn-icon {
+      padding: 6px 8px;
+      color: var(--muted);
+    }
+
+    .btn-icon:hover {
+      color: var(--text);
+    }
+
+    .btn-edit-active {
+      background: rgba(79, 140, 255, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-danger-ghost {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger);
+      color: #fff;
     }
 
     /* Search & category filters */
@@ -147,7 +190,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 7px 10px 7px 30px;
+      padding: 7px 10px 7px 32px;
       outline: none;
       transition: border-color 0.15s;
     }
@@ -159,9 +202,15 @@
     .search-icon {
       position: absolute;
       left: 10px;
-      font-size: 0.8rem;
+      width: 14px;
+      height: 14px;
       color: var(--muted);
       pointer-events: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .pills {
@@ -187,9 +236,29 @@
       color: #fff;
     }
 
+    /* Edit mode banner */
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(79, 140, 255, 0.1);
+      border: 1px solid rgba(79, 140, 255, 0.35);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+    }
+
+    .edit-banner.visible {
+      display: flex;
+    }
+
+    /* Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 10px;
     }
 
@@ -199,8 +268,8 @@
       border: 1px solid var(--border);
       border-top: 4px solid var(--pad-color, var(--accent));
       border-radius: var(--radius);
-      padding: 12px 10px 10px;
-      min-height: 94px;
+      padding: 12px 13px 11px;
+      min-height: 92px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -210,6 +279,7 @@
       transition: transform 0.1s, background 0.18s, border-color 0.18s, color 0.18s, opacity 0.15s;
       overflow: hidden;
       user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .pad:hover {
@@ -242,56 +312,81 @@
       color: rgba(255, 255, 255, 0.9) !important;
     }
 
-    .pad-header {
+    /* iPhone-style jiggle in edit mode */
+    @keyframes jiggle {
+      0%, 100% { transform: rotate(-0.8deg); }
+      50% { transform: rotate(0.8deg); }
+    }
+
+    body.edit-mode .pad {
+      animation: jiggle 0.28s infinite ease-in-out;
+      border-color: rgba(79, 140, 255, 0.45);
+    }
+
+    body.edit-mode .pad:nth-child(2n) {
+      animation-delay: 0.08s;
+    }
+
+    body.edit-mode .pad:hover {
+      animation: none;
+      transform: scale(1.01);
+      border-color: var(--accent);
+    }
+
+    body.edit-mode .pad.dragging {
+      animation: none;
+    }
+
+    .pad-edit-badge {
+      display: none;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .pad-edit-badge svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    body.edit-mode .pad-edit-badge {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 6px;
     }
 
     .pad-title {
-      font-size: 0.9rem;
+      font-size: 0.94rem;
       font-weight: 700;
       line-height: 1.25;
       word-break: break-word;
+      padding-right: 4px;
     }
 
-    .pad-actions {
-      display: flex;
-      gap: 2px;
-      opacity: 0.55;
-      transition: opacity 0.15s;
-      flex-shrink: 0;
-    }
-
-    .pad:hover .pad-actions,
-    .pad-actions:focus-within {
-      opacity: 1;
-    }
-
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: inherit;
-      padding: 2px 3px;
-      font-size: 0.78rem;
-      border-radius: 5px;
-      line-height: 1;
-    }
-
-    .icon-btn:hover {
-      background: rgba(128, 128, 128, 0.25);
+    body.edit-mode .pad-title {
+      padding-right: 26px;
     }
 
     .pad-preview {
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-top: 6px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      line-height: 1.3;
+      line-height: 1.38;
     }
 
     .pad-footer {
@@ -299,7 +394,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .pad-cat {
@@ -313,7 +408,7 @@
     .pad-var-badge {
       font-size: 0.62rem;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 4px;
       background: rgba(79, 140, 255, 0.15);
       color: var(--accent);
@@ -358,7 +453,7 @@
 
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -410,9 +505,9 @@
     }
 
     .field textarea {
-      min-height: 110px;
+      min-height: 120px;
       resize: vertical;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .row {
@@ -437,9 +532,18 @@
 
     .modal-footer {
       display: flex;
-      justify-content: flex-end;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-left,
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -470,14 +574,14 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 360px) {
+    @media (max-width: 420px) {
       .grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1fr;
         gap: 8px;
       }
       .pad {
-        min-height: 84px;
-        padding: 10px 8px;
+        min-height: 82px;
+        padding: 11px 12px;
       }
     }
   </style>
@@ -487,17 +591,35 @@
     <header>
       <div class="brand">Template Pad</div>
       <div class="toolbar">
-        <button class="btn-primary" id="btnNew">+ Nuovo</button>
-        <button class="btn-subtle" id="btnExport" title="Salva configurazione completa (template + tema) in JSON">Esporta JSON</button>
-        <button class="btn-subtle" id="btnImport" title="Carica configurazione JSON">Importa JSON</button>
-        <button class="btn-subtle" id="btnTheme" title="Cambia tema">Tema</button>
+        <button class="btn-primary" id="btnNew">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nuovo
+        </button>
+        <button id="btnEditMode" title="Attiva modalità modifica (oppure tieni premuto su un blocco)">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span id="editModeLabel">Modifica</span>
+        </button>
+        <button class="btn-subtle" id="btnExport" title="Salva configurazione completa (template + tema) in JSON">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Esporta
+        </button>
+        <button class="btn-subtle" id="btnImport" title="Carica configurazione JSON">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importa
+        </button>
+        <button class="btn-icon" id="btnTheme" title="Cambia tema"></button>
         <input type="file" id="fileInput" accept=".json,application/json" hidden />
       </div>
     </header>
 
+    <div class="edit-banner" id="editBanner">
+      <span>Modalità modifica attiva: clicca un blocco per modificarlo o trascinalo per riordinarlo.</span>
+      <button type="button" class="btn-primary" id="btnDoneEdit" style="padding: 4px 10px; font-size: 0.74rem;">Fine</button>
+    </div>
+
     <section class="controls">
       <div class="search-wrap">
-        <span class="search-icon">🔍</span>
+        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="search" id="searchInput" class="search-input" placeholder="Cerca per titolo, categoria o testo..." autocomplete="off" />
       </div>
       <div class="pills" id="categoryPills"></div>
@@ -507,7 +629,7 @@
 
     <footer class="status-bar">
       <span id="cacheStatus">Cache offline: verifica...</span>
-      <span id="saveStatus">Configurazione salvata in locale</span>
+      <span id="saveStatus">Tieni premuto su un blocco per modificare</span>
     </footer>
   </div>
 
@@ -518,7 +640,7 @@
       <form id="templateForm">
         <div class="field">
           <label for="fTitle">Titolo breve *</label>
-          <input type="text" id="fTitle" required maxlength="40" placeholder="Es. Risposta rapida" />
+          <input type="text" id="fTitle" required maxlength="50" placeholder="Es. Risposta rapida" />
         </div>
         <div class="row">
           <div class="field">
@@ -536,8 +658,20 @@
           <span class="hint">Suggerimento: usa <code>{nome}</code> o <code>{data}</code> per compilare valori al clic.</span>
         </div>
         <div class="modal-footer">
-          <button type="button" id="btnCancel">Annulla</button>
-          <button type="submit" class="btn-primary">Salva</button>
+          <div class="modal-footer-left" id="editExtraActions" style="display: none;">
+            <button type="button" class="btn-subtle" id="btnModalDuplicate" title="Crea una copia di questo template">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Duplica
+            </button>
+            <button type="button" class="btn-danger-ghost" id="btnModalDelete" title="Elimina questo template">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Elimina
+            </button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" id="btnCancel">Annulla</button>
+            <button type="submit" class="btn-primary">Salva</button>
+          </div>
         </div>
       </form>
     </div>
@@ -550,8 +684,11 @@
       <form id="varsForm">
         <div id="varsFields"></div>
         <div class="modal-footer">
-          <button type="button" id="btnVarsCancel">Annulla</button>
-          <button type="submit" class="btn-primary">Copia testo</button>
+          <span></span>
+          <div class="modal-footer-right">
+            <button type="button" id="btnVarsCancel">Annulla</button>
+            <button type="submit" class="btn-primary">Copia testo</button>
+          </div>
         </div>
       </form>
     </div>
@@ -563,9 +700,12 @@
       <h2 id="importTitle">Importa configurazione</h2>
       <p id="importDesc"></p>
       <div class="modal-footer">
-        <button type="button" id="btnImportCancel">Annulla</button>
-        <button type="button" id="btnImportReplace">Sostituisci tutto</button>
-        <button type="button" class="btn-primary" id="btnImportMerge">Unisci</button>
+        <span></span>
+        <div class="modal-footer-right">
+          <button type="button" id="btnImportCancel">Annulla</button>
+          <button type="button" id="btnImportReplace">Sostituisci tutto</button>
+          <button type="button" class="btn-primary" id="btnImportMerge">Unisci</button>
+        </div>
       </div>
     </div>
   </div>
@@ -576,6 +716,10 @@
     const CONFIG_KEY = "template_pad_config_v1";
     const LEGACY_ITEMS_KEY = "template_pad_items_v1";
     const LEGACY_THEME_KEY = "template_pad_theme_v1";
+
+    const SUN_SVG = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+    const MOON_SVG = `<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    const PENCIL_SVG = `<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 
     const makeId = () =>
       (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
@@ -606,6 +750,7 @@
 
     let config = loadConfig();
     let editingId = null;
+    let isEditMode = false;
     let searchQuery = "";
     let activeCategory = "ALL";
     let draggedId = null;
@@ -615,9 +760,13 @@
     const grid = document.getElementById("grid");
     const searchInput = document.getElementById("searchInput");
     const categoryPills = document.getElementById("categoryPills");
+    const btnEditMode = document.getElementById("btnEditMode");
+    const editModeLabel = document.getElementById("editModeLabel");
+    const editBanner = document.getElementById("editBanner");
 
     const modalBackdrop = document.getElementById("modalBackdrop");
     const modalTitle = document.getElementById("modalTitle");
+    const editExtraActions = document.getElementById("editExtraActions");
     const form = document.getElementById("templateForm");
     const fTitle = document.getElementById("fTitle");
     const fCategory = document.getElementById("fCategory");
@@ -679,9 +828,22 @@
     function applyTheme(theme) {
       config.theme = theme;
       document.documentElement.setAttribute("data-theme", theme);
-      document.getElementById("btnTheme").textContent = theme === "dark" ? "☀️ Chiaro" : "🌙 Scuro";
+      const btn = document.getElementById("btnTheme");
+      btn.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
+      btn.title = theme === "dark" ? "Passa al tema chiaro" : "Passa al tema scuro";
       saveConfig();
     }
+
+    function setEditMode(enabled) {
+      isEditMode = enabled;
+      document.body.classList.toggle("edit-mode", enabled);
+      btnEditMode.classList.toggle("btn-edit-active", enabled);
+      editModeLabel.textContent = enabled ? "Fine" : "Modifica";
+      editBanner.classList.toggle("visible", enabled);
+    }
+
+    btnEditMode.addEventListener("click", () => setEditMode(!isEditMode));
+    document.getElementById("btnDoneEdit").addEventListener("click", () => setEditMode(false));
 
     applyTheme(config.theme);
 
@@ -862,7 +1024,7 @@
       });
     }
 
-    // Render griglia + drag & drop
+    // Render griglia + long-press + drag & drop
     function render() {
       renderCategoryPills();
       grid.innerHTML = "";
@@ -873,7 +1035,7 @@
         empty.className = "empty";
         empty.textContent = config.items.length
           ? "Nessun template corrisponde ai filtri."
-          : "Nessun template salvato. Clicca «+ Nuovo» per aggiungerne uno.";
+          : "Nessun template salvato. Clicca «Nuovo» per aggiungerne uno.";
         grid.appendChild(empty);
         return;
       }
@@ -887,10 +1049,41 @@
         pad.setAttribute("tabindex", "0");
         pad.setAttribute("draggable", "true");
         pad.dataset.id = item.id;
-        pad.title = "Clicca per copiare • Trascina per riordinare";
+        pad.title = isEditMode
+          ? "Clicca per modificare • Trascina per riordinare"
+          : "Clicca per copiare • Tieni premuto per modificare";
+
+        // Long-press stile iPhone per entrare in modalità modifica
+        let pressTimer = null;
+        let longPressTriggered = false;
+        const cancelPress = () => {
+          if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+        };
+
+        pad.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          longPressTriggered = false;
+          cancelPress();
+          pressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            if (!isEditMode) {
+              setEditMode(true);
+              showToast("Modalità modifica attiva");
+            } else {
+              openModal(item);
+            }
+          }, 550);
+        });
+        pad.addEventListener("pointerup", cancelPress);
+        pad.addEventListener("pointerleave", cancelPress);
+        pad.addEventListener("pointercancel", cancelPress);
 
         // Drag & Drop
         pad.addEventListener("dragstart", (e) => {
+          cancelPress();
           draggedId = item.id;
           pad.classList.add("dragging");
           if (e.dataTransfer) {
@@ -925,68 +1118,19 @@
           showToast("Ordine aggiornato");
         });
 
-        const header = document.createElement("div");
-        header.className = "pad-header";
+        const editBadge = document.createElement("div");
+        editBadge.className = "pad-edit-badge";
+        editBadge.innerHTML = PENCIL_SVG;
 
         const title = document.createElement("div");
         title.className = "pad-title";
         title.textContent = item.title;
 
-        const actions = document.createElement("div");
-        actions.className = "pad-actions";
-
-        const dupBtn = document.createElement("button");
-        dupBtn.type = "button";
-        dupBtn.className = "icon-btn";
-        dupBtn.title = "Duplica";
-        dupBtn.textContent = "📋";
-        dupBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const idx = config.items.findIndex((x) => x.id === item.id);
-          const copy = {
-            ...item,
-            id: makeId(),
-            title: `${item.title} (copia)`
-          };
-          config.items.splice(idx + 1, 0, copy);
-          saveConfig();
-          render();
-          showToast("Template duplicato");
-        });
-
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "icon-btn";
-        editBtn.title = "Modifica";
-        editBtn.textContent = "✏️";
-        editBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openModal(item);
-        });
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "icon-btn";
-        delBtn.title = "Elimina";
-        delBtn.textContent = "🗑️";
-        delBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (confirm(`Eliminare "${item.title}"?`)) {
-            config.items = config.items.filter((x) => x.id !== item.id);
-            saveConfig();
-            render();
-            showToast("Template eliminato");
-          }
-        });
-
-        actions.append(dupBtn, editBtn, delBtn);
-        header.append(title, actions);
-
         const preview = document.createElement("div");
         preview.className = "pad-preview";
         preview.textContent = item.text;
 
-        pad.append(header, preview);
+        pad.append(editBadge, title, preview);
 
         if (item.category || vars.length) {
           const footer = document.createElement("div");
@@ -1005,7 +1149,15 @@
           pad.appendChild(footer);
         }
 
-        const handleCopy = async () => {
+        const handleActivate = async () => {
+          if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+          }
+          if (isEditMode) {
+            openModal(item);
+            return;
+          }
           if (vars.length) {
             openVarsModal(item, vars, pad, title);
             return;
@@ -1018,11 +1170,11 @@
           flashCopied(pad, title);
         };
 
-        pad.addEventListener("click", handleCopy);
+        pad.addEventListener("click", handleActivate);
         pad.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            handleCopy();
+            handleActivate();
           }
         });
 
@@ -1034,6 +1186,7 @@
     function openModal(item = null) {
       editingId = item ? item.id : null;
       modalTitle.textContent = item ? "Modifica template" : "Nuovo template";
+      editExtraActions.style.display = item ? "flex" : "none";
       fTitle.value = item ? item.title : "";
       fCategory.value = item ? (item.category || "") : "";
       fColor.value = item ? (item.color || "#4f8cff") : "#4f8cff";
@@ -1053,11 +1206,44 @@
       if (e.target === modalBackdrop) closeModal();
     });
 
+    // Duplica dentro la modale di modifica
+    document.getElementById("btnModalDuplicate").addEventListener("click", () => {
+      if (!editingId) return;
+      const idx = config.items.findIndex((x) => x.id === editingId);
+      if (idx === -1) return;
+      const original = config.items[idx];
+      const copy = {
+        ...original,
+        id: makeId(),
+        title: `${original.title} (copia)`
+      };
+      config.items.splice(idx + 1, 0, copy);
+      saveConfig();
+      render();
+      closeModal();
+      showToast("Template duplicato");
+    });
+
+    // Elimina dentro la modale di modifica
+    document.getElementById("btnModalDelete").addEventListener("click", () => {
+      if (!editingId) return;
+      const item = config.items.find((x) => x.id === editingId);
+      if (!item) return;
+      if (confirm(`Eliminare "${item.title}"?`)) {
+        config.items = config.items.filter((x) => x.id !== editingId);
+        saveConfig();
+        render();
+        closeModal();
+        showToast("Template eliminato");
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (modalBackdrop.classList.contains("open")) closeModal();
-        if (varsBackdrop.classList.contains("open")) closeVarsModal();
-        if (importBackdrop.classList.contains("open")) closeImportModal();
+        else if (varsBackdrop.classList.contains("open")) closeVarsModal();
+        else if (importBackdrop.classList.contains("open")) closeImportModal();
+        else if (isEditMode) setEditMode(false);
       }
     });
 
