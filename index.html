@@ -439,6 +439,56 @@
       display: flex;
     }
 
+    .grid-grouped {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .group-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .group-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .group-toggle input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .cat-row.dragging {
+      opacity: 0.45;
+    }
+
+    .cat-row.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -2px;
+    }
+
+    .cat-drag-handle {
+      color: var(--muted);
+      cursor: grab;
+      font-size: 0.9rem;
+      line-height: 1;
+      user-select: none;
+    }
+
     /* Grid */
     .grid {
       display: grid;
@@ -878,6 +928,10 @@
       <section class="controls">
         <div class="pills" id="categoryPills"></div>
         <div class="controls-right">
+          <label class="group-toggle" title="Separa i blocchi per categoria andando a capo">
+            <input type="checkbox" id="groupByCategoryToggle" />
+            <span>Dividi</span>
+          </label>
           <select id="sortSelect" class="sort-select" title="Ordinamento template" aria-label="Ordinamento template">
             <option value="manual">Manuale</option>
             <option value="most_used">Più usati</option>
@@ -1066,7 +1120,8 @@
             .filter((r) => r && typeof r.title === "string" && typeof r.text === "string")
             .slice(0, 3)
         : [];
-      return { version: 3, theme, sort: validSort, categories, items, recent };
+      const groupByCategory = Boolean(parsed?.groupByCategory);
+      return { version: 3, theme, sort: validSort, groupByCategory, categories, items, recent };
     }
 
     function getCategoryColor(name) {
@@ -1099,6 +1154,7 @@
     const btnModalPin = document.getElementById("btnModalPin");
     const btnModalPinLabel = document.getElementById("btnModalPinLabel");
     const searchInput = document.getElementById("searchInput");
+    const groupByCategoryToggle = document.getElementById("groupByCategoryToggle");
     const sortSelect = document.getElementById("sortSelect");
     const categoryPills = document.getElementById("categoryPills");
     const btnEditMode = document.getElementById("btnEditMode");
@@ -1401,12 +1457,55 @@
       fCategoryDot.style.background = getCategoryColor(fCategory.value);
     });
 
+    let draggedCatId = null;
+
     function renderCategoriesManager() {
       catList.innerHTML = "";
       config.categories.forEach((cat) => {
         const count = config.items.filter((x) => x.category === cat.name).length;
         const row = document.createElement("div");
         row.className = "cat-row";
+        row.setAttribute("draggable", "true");
+        row.dataset.id = cat.id;
+
+        row.addEventListener("dragstart", (e) => {
+          draggedCatId = cat.id;
+          row.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", cat.id);
+          }
+        });
+        row.addEventListener("dragend", () => {
+          draggedCatId = null;
+          row.classList.remove("dragging");
+          catList.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+        });
+        row.addEventListener("dragover", (e) => {
+          if (!draggedCatId || draggedCatId === cat.id) return;
+          e.preventDefault();
+          row.classList.add("drag-over");
+        });
+        row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
+        row.addEventListener("drop", (e) => {
+          e.preventDefault();
+          row.classList.remove("drag-over");
+          if (!draggedCatId || draggedCatId === cat.id) return;
+          const fromIdx = config.categories.findIndex((c) => c.id === draggedCatId);
+          const toIdx = config.categories.findIndex((c) => c.id === cat.id);
+          if (fromIdx === -1 || toIdx === -1) return;
+          const [moved] = config.categories.splice(fromIdx, 1);
+          config.categories.splice(toIdx, 0, moved);
+          saveConfig();
+          renderCategoriesManager();
+          render();
+          showToast("Ordine categorie aggiornato");
+        });
+
+        const handle = document.createElement("span");
+        handle.className = "cat-drag-handle";
+        handle.title = "Trascina per riordinare";
+        handle.textContent = "⋮⋮";
 
         const colorInput = document.createElement("input");
         colorInput.type = "color";
@@ -1488,7 +1587,7 @@
           showToast("Categoria eliminata");
         });
 
-        row.append(colorInput, nameInput, countEl, delBtn);
+        row.append(handle, colorInput, nameInput, countEl, delBtn);
         catList.appendChild(row);
       });
     }
@@ -1535,6 +1634,13 @@
       categoryPills.appendChild(makePill("Tutte", "ALL"));
       cats.forEach((c) => categoryPills.appendChild(makePill(c, c)));
     }
+
+    groupByCategoryToggle.checked = Boolean(config.groupByCategory);
+    groupByCategoryToggle.addEventListener("change", () => {
+      config.groupByCategory = groupByCategoryToggle.checked;
+      saveConfig();
+      render();
+    });
 
     sortSelect.value = config.sort || "manual";
     sortSelect.addEventListener("change", () => {
@@ -1593,6 +1699,20 @@
           : "Nessun template salvato. Clicca «Nuovo» per aggiungerne uno.";
         grid.appendChild(empty);
         return;
+      }
+
+      const useGroups = Boolean(config.groupByCategory) && activeCategory === "ALL";
+      grid.className = useGroups ? "grid-grouped" : "grid";
+      const groupContainers = new Map();
+      if (useGroups) {
+        config.categories.forEach((c) => {
+          if (visible.some((it) => it.category === c.name)) {
+            const row = document.createElement("div");
+            row.className = "group-row";
+            groupContainers.set(c.name, row);
+            grid.appendChild(row);
+          }
+        });
       }
 
       visible.forEach((item) => {
@@ -1753,7 +1873,8 @@
           }
         });
 
-        grid.appendChild(pad);
+        const targetContainer = (useGroups && groupContainers.get(item.category)) || grid;
+        targetContainer.appendChild(pad);
       });
     }
 
@@ -1899,10 +2020,11 @@
     // Esporta configurazione completa JSON (categorie + template + tema)
     document.getElementById("btnExport").addEventListener("click", () => {
       const payload = {
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         theme: config.theme,
         sort: config.sort || "manual",
+        groupByCategory: Boolean(config.groupByCategory),
         categories: config.categories,
         items: config.items
       };
